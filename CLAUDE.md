@@ -8,8 +8,8 @@ plugins and themes. It doesn't run by itself: almost all code calls WordPress fu
 requires this package.
 
 - Namespace `RadishConcepts\PottingSoil\` → `classes/` (PSR-4). No build step, no assets, no tests, no CI.
-- `composer.json` requires `php: ^8.3` (raised from ^8.1 in 1.2.0). **Keep code compatible with PHP 8.3**: no property
-  hooks / asymmetric visibility (8.4). It does have to run *without deprecations* on 8.4 (see `.docs/php8.4-migration.md`).
+- `composer.json` requires `php: ^8.4` (raised from ^8.1 to ^8.3 in 1.2.0, to ^8.4 in 1.3.0; 8.4 is the Radish standard
+  since 2026-12). PHP 8.4 features are allowed. It has to run *without deprecations* (see `.docs/php8.4-migration.md`).
 - `vendor/` is git-ignored and out of date compared to `composer.lock` (it has wp-cli etc.). Ignore it. Never scan it for issues.
 - Translations: `languages/nl_NL.po/.mo`, textdomain `potting-soil`.
 
@@ -95,7 +95,7 @@ cp ~/Projects/scaffold-wordpress/app/www/wp-config-local.php app/www/   # git-ig
 mysql -uroot -h127.0.0.1 -e 'CREATE DATABASE potting_soil_sandbox CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
 composer config repositories.potting-soil "{\"type\":\"path\",\"url\":\"$HOME/Projects/potting-soil\",\"options\":{\"symlink\":true}}"
 composer require radishconcepts/potting-soil:"dev-main as 1.1.99" -W   # name = branch checked out here at that moment (dev-develop on develop)
-herd link potting-soil-sandbox && herd secure potting-soil-sandbox && herd isolate 8.4   # or 8.1 = minimum supported
+herd link potting-soil-sandbox && herd secure potting-soil-sandbox && herd isolate 8.4   # 8.4 = minimum supported
 wp core install --url=https://potting-soil-sandbox.test --title="Potting Soil Sandbox" --admin_user=admin --admin_password=admin --admin_email=<you> --skip-email
 wp --skip-themes --skip-plugins plugin activate advanced-custom-fields-pro bookstore
 ```
@@ -125,7 +125,7 @@ Filter on `vendor/radishconcepts` / `Projects/potting-soil`, **not** on `potting
 Same trick for checking against a real consumer site: add the path repository **temporarily** in that site and
 **don't commit** its changed `composer.json`/`composer.lock`. Run `git checkout composer.json composer.lock && composer install` afterwards.
 
-Testing on PHP 8.1 without Herd: `docker run --rm -v "$PWD":/app -w /app php:8.1-cli php -l classes/...`.
+Testing on PHP 8.4 without Herd: `docker run --rm -v "$PWD":/app -w /app php:8.4-cli php -l classes/...`.
 
 ## Git & release workflow
 - Branches: `develop` → merged into `main`. Hotfixes can go straight to `main`.
