@@ -131,7 +131,11 @@ Testing on PHP 8.1 without Herd: `docker run --rm -v "$PWD":/app -w /app php:8.1
 - Branches: `develop` → merged into `main`. Hotfixes can go straight to `main`.
 - Tags are plain semver **without** `v` (`1.1.8`). Packagist picks up tags from GitHub (`radishconcepts/potting-soil`).
   **Never create or push a tag/release without explicit approval.**
-- No CHANGELOG file. The release notes are the commit messages and tags.
+- **Every tag also gets a GitHub Release** (title = the version, e.g. `1.2.0`), otherwise it doesn't show up on the
+  Releases page. Create it right after pushing the tag: `gh release create <version> --verify-tag --title <version> --latest --notes "..."`.
+  Notes: one or two short sentences on what changed, like the earlier releases (`gh release view 1.1.8`); mention a
+  raised PHP requirement or other breaking change explicitly.
+- No CHANGELOG file. The release notes are the GitHub Releases, the commit messages and tags.
 - Commit message style: English, past tense, full sentence ending with a period ("Fixed the null notice in the ExtensionBase class.").
 
 ## Code style
