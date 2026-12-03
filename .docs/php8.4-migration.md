@@ -30,7 +30,9 @@ Frontend, REST, login and the admin pages for the post type all return 200. **0 
 
 ## Config changes
 
-None. `composer.json` still says `"php": "^8.1"`, and the fix also works on 8.1.
+- 2026-12-03 (branch `feature/vite-assets`, for 1.2.0): `composer.json` raised `"php"` from `^8.1` to `^8.3`, on request.
+  Consumers need PHP ≥ 8.3 to install 1.2.0; projects on 8.1/8.2 stay on 1.1.x. The new `Vite` class and `HasAssets`
+  trait pass `php -l` on 8.4 with `E_ALL` and ran in the sandbox on 8.4 without notices.
 
 ## Open items
 

@@ -8,17 +8,22 @@ plugins and themes. It doesn't run by itself: almost all code calls WordPress fu
 requires this package.
 
 - Namespace `RadishConcepts\PottingSoil\` → `classes/` (PSR-4). No build step, no assets, no tests, no CI.
-- `composer.json` requires `php: ^8.1`. **Keep code compatible with PHP 8.1**: no `readonly` classes (8.2), typed class
-  constants / `#[\Override]` (8.3), property hooks / asymmetric visibility (8.4). It does have to run *without
-  deprecations* on 8.4 (see `.docs/php8.4-migration.md`).
+- `composer.json` requires `php: ^8.3` (raised from ^8.1 in 1.2.0). **Keep code compatible with PHP 8.3**: no property
+  hooks / asymmetric visibility (8.4). It does have to run *without deprecations* on 8.4 (see `.docs/php8.4-migration.md`).
 - `vendor/` is git-ignored and out of date compared to `composer.lock` (it has wp-cli etc.). Ignore it. Never scan it for issues.
 - Translations: `languages/nl_NL.po/.mo`, textdomain `potting-soil`.
 
 ### Main pieces
 - `PottingSoil` — internal singleton. `PottingSoil::bootstrap()` is called automatically by `ExtensionBase`; it loads the textdomain.
-- `Plugin` / `Theme` — both `use ExtensionBase` (+ `HasIconsSprite`). Consumers call `Plugin::setup( __FILE__ )` in
+- `Plugin` / `Theme` — both `use ExtensionBase` (+ `HasIconsSprite`, `HasAssets`). Consumers call `Plugin::setup( __FILE__ )` in
   their main plugin file or `functions.php`, then use `Plugin::path()`, `::url()`, `::textdomain()`, `::icon()`, …
   `setup()` decides plugin vs theme by **class-name suffix** (`…Plugin` / `…Theme`).
+- `Traits\Features\HasAssets` + `Vite` — `Theme::register_script()/enqueue_script()/register_style()/enqueue_style()`
+  register a built file with its `filemtime` as version. While the Vite dev server of the scaffold runs (`npm run dev`),
+  it writes `wp-content/.vite-hot` (dev server URL + map of absolute built file path → source path), and on a `local`
+  environment these methods load the source from the dev server instead (scripts as `type="module"`, styles as a module
+  script that Vite turns into CSS, plus `@vite/client`). Filters: `potting_soil_vite_enabled`, `potting_soil_vite_hot_file`.
+  The Vite side lives in the scaffold (`app/scripts/vite/wordpress.js`); keep the hot file format in sync with it.
 - `PostTypes\PostType`, `Taxonomies\Taxonomy` — abstract classes. Consumers extend them and set WP args as magic properties
   (`ArgsProperties`). Constructors and `labels()` are public on purpose so consumers can override them.
 - `Traits\Singleton` — `final` `get_instance()`/`__construct()`. Consumers override `init()`.
